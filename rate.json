@@ -1,83 +1,83 @@
 {
- "updated": "2026/12/14 18:34:57",
+ "updated": "2026/12/14 20:29:57",
  "currencies": {
   "aed": {
-   "spot_buy": 180.98
+   "spot_buy": 180.94
   },
   "aud": {
-   "spot_buy": 433.35
+   "spot_buy": 432.8
   },
   "brl": {
-   "spot_buy": 110.62,
+   "spot_buy": 110.32,
    "cash_only": true
   },
   "cad": {
-   "spot_buy": 463.51
+   "spot_buy": 463.09
   },
   "chf": {
-   "spot_buy": 770.68
+   "spot_buy": 770.89
   },
   "dkk": {
    "spot_buy": 95.94
   },
   "eur": {
-   "spot_buy": 717.53
+   "spot_buy": 717.52
   },
   "gbp": {
-   "spot_buy": 859.49
+   "spot_buy": 859.05
   },
   "hkd": {
-   "spot_buy": 85.3
+   "spot_buy": 85.28
   },
   "inr": {
-   "spot_buy": 6.8838,
+   "spot_buy": 6.8825,
    "cash_only": true
   },
   "jpy": {
-   "spot_buy": 4.1184
+   "spot_buy": 4.1186
   },
   "mop": {
-   "spot_buy": 82.81
+   "spot_buy": 82.79
   },
   "mxn": {
-   "spot_buy": 33.19
+   "spot_buy": 33.21
   },
   "myr": {
-   "spot_buy": 159.81
+   "spot_buy": 159.78
   },
   "nok": {
-   "spot_buy": 66.75
+   "spot_buy": 66.62
   },
   "nzd": {
    "spot_buy": 358.02
   },
   "php": {
-   "spot_buy": 10.33
+   "spot_buy": 10.34
   },
   "pln": {
-   "spot_buy": 159.58
+   "spot_buy": 159.72
   },
   "rub": {
    "spot_buy": 7.66
   },
   "sar": {
-   "spot_buy": 177.04
+   "spot_buy": 177.03
   },
   "sek": {
-   "spot_buy": 63.59
+   "spot_buy": 63.53
   },
   "sgd": {
-   "spot_buy": 513.48
+   "spot_buy": 513.46
   },
   "try": {
-   "spot_buy": 12.16
+   "spot_buy": 12.15
   },
   "twd": {
-   "spot_buy": 19.4,
+   "spot_buy": 19.41,
    "cash_only": true
   },
   "usd": {
-   "spot_buy": 668.22
+   "spot_buy": 668.09
   },
   "vnd": {
    "spot_buy": 0.0244,
