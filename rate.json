@@ -1,5 +1,5 @@
 {
- "updated": "2026/12/25 19:56:00",
+ "updated": "2026/12/26 02:33:31",
  "currencies": {
   "aed": {
    "spot_buy": 180.64
@@ -34,7 +34,7 @@
    "cash_only": true
   },
   "jpy": {
-   "spot_buy": 4.1114
+   "spot_buy": 4.1101
   },
   "mop": {
    "spot_buy": 82.6
@@ -58,13 +58,13 @@
    "spot_buy": 160.07
   },
   "rub": {
-   "spot_buy": 7.83
+   "spot_buy": 7.84
   },
   "sar": {
    "spot_buy": 176.82
   },
   "sek": {
-   "spot_buy": 63.4
+   "spot_buy": 63.39
   },
   "sgd": {
    "spot_buy": 512.45
@@ -73,7 +73,7 @@
    "spot_buy": 12.03
   },
   "twd": {
-   "spot_buy": 19.41,
+   "spot_buy": 19.42,
    "cash_only": true
   },
   "usd": {
