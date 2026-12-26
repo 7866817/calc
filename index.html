@@ -1361,20 +1361,37 @@
           bocState = { mode: "live", timeText: pubText || beijingNowText() };
         });
       }
-      /* 第 1 层：USDT 欧易 C2C 卖单最优价 */
+      /* 第 1 层：USDT 欧易 C2C 真实挂单最低买价（商家卖单）。
+         注意：otc-ticker/quotedPrice 返回参考价（曾报 6.68，与挂单 6.63 不符），不能用，必须读挂单列表。 */
       function fetchOkx() {
-        return fetchWithTimeout("https://www.okx.com/v3/c2c/otc-ticker/quotedPrice?quoteCurrency=CNY&baseCurrency=USDT&side=sell", 8000)
+        return fetchWithTimeout("https://www.okx.com/v3/c2c/tradingOrders/books?quoteCurrency=cny&baseCurrency=usdt&side=sell&paymentMethod=all&userType=all&showTrade=false&showFollow=false&showAlreadyTraded=false&isAbleFilter=false", 8000)
           .then(function (r) { return r.json(); })
           .then(function (j) {
-            var list = j && j.data;
-            if (!list || !list.length) throw new Error("okx empty");
-            var item = null;
-            list.forEach(function (it) { if (it.bestOption) item = it; });
-            if (!item) item = list[0];
-            var p = parseFloat(item.price);
-            if (!isFinite(p) || p <= 0) throw new Error("okx price");
+            var ads = j && j.data && j.data.sell;
+            if (!ads || !ads.length) throw new Error("okx empty");
+            var p = Infinity;
+            ads.forEach(function (a) {
+              var price = parseFloat(a.price), mx = parseFloat(a.quoteMaxAmountPerOrder);
+              if (isFinite(price) && price > 0 && isFinite(mx) && mx >= 1000 && price < p) p = price;
+            });
+            if (!isFinite(p)) throw new Error("okx price");
             USDT_CNY = p;
             usdtState = { mode: "okx", timeText: beijingNowText() };
+          });
+      }
+      /* 第 2 层：USDT 读自家镜像 rate.json（GitHub Actions 每 30 分钟抓欧易挂单写入），仍是真欧易价 */
+      function fetchUsdtMirror() {
+        return fetchWithTimeout("https://7866817.github.io/calc/rate.json", 8000)
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var u = j && j.usdt;
+            var p = u ? parseFloat(u.cny) : NaN;
+            if (!isFinite(p) || p <= 0 || !u.updated) throw new Error("usdt mirror");
+            var upd = new Date(String(u.updated).replace(/\//g, "-").replace(" ", "T") + "+08:00");
+            if (isNaN(upd.getTime()) || Date.now() - upd.getTime() > 2 * 24 * 3600 * 1000) throw new Error("usdt mirror stale");
+            USDT_CNY = p;
+            var parts = String(u.updated).split(" ");
+            usdtState = { mode: "okx", timeText: cnDateText(parts[0], (parts[1] || "").slice(0, 5)) };
           });
       }
       /* 第 2 层：中行牌价镜像 JSON（GitHub Pages，每 30 分钟从中行官网抓一次，跨域开放）；updated 超过约 2 天视为失效 */
@@ -1421,7 +1438,7 @@
         fxUpdated.textContent = "正在拉取最新汇率…";
         rateDotText.textContent = "更新中";
         var bocChain = fetchBocDirect().catch(function () { return fetchBocMirror(); }).catch(function () {});
-        var usdtChain = fetchOkx().catch(function () { return fetchCoinGecko(); }).catch(function () {});
+        var usdtChain = fetchOkx().catch(function () { return fetchUsdtMirror(); }).catch(function () { return fetchCoinGecko(); }).catch(function () {});
         Promise.all([bocChain, usdtChain]).then(function () {
           ratesLoading = false;
           if (btn) { btn.disabled = false; btn.textContent = "刷新汇率"; }

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""抓取中国银行外汇牌价，生成 rate.json（供页面读取）。只用标准库。"""
+"""抓取中国银行外汇牌价 + 欧易 C2C USDT 买价，生成 rate.json（供页面读取）。只用标准库。"""
 import json, re, sys, urllib.request, urllib.error
+from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
+
+OKX_BOOKS = ("https://www.okx.com/v3/c2c/tradingOrders/books?quoteCurrency=cny"
+             "&baseCurrency=usdt&side=sell&paymentMethod=all&userType=all"
+             "&showTrade=false&showFollow=false&showAlreadyTraded=false&isAbleFilter=false")
 
 BASE = "https://www.boc.cn/sourcedb/whpj/"
 NAME_CODE = {
@@ -76,6 +81,29 @@ def parse_rows(rows, out, meta):
                 meta["updated"] = m.group(1) + " " + m.group(2)
 
 
+def fetch_okx_usdt():
+    """欧易 C2C 真实挂单最低买价（商家卖单 side=sell）。
+    注意：otc-ticker/quotedPrice 返回的是参考价（曾报 6.68），不是挂单价，不能用。
+    只看单笔上限 >= 1000 元的广告，避免小额广告拉低价格。失败返回 None。"""
+    try:
+        req = urllib.request.Request(OKX_BOOKS, headers={"User-Agent": "Mozilla/5.0 (rate-bot)"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            j = json.loads(r.read().decode("utf-8", errors="replace"))
+        ads = (j.get("data") or {}).get("sell") or []
+        prices = []
+        for a in ads:
+            p, mx = num(a.get("price")), num(a.get("quoteMaxAmountPerOrder"))
+            if p and mx and mx >= 1000:
+                prices.append(p)
+        if not prices:
+            return None
+        beijing = datetime.now(timezone(timedelta(hours=8)))
+        return {"cny": min(prices), "updated": beijing.strftime("%Y/%m/%d %H:%M:%S")}
+    except Exception as e:
+        print("欧易 USDT 抓取失败，保留旧值：", e, file=sys.stderr)
+        return None
+
+
 def main():
     out, meta = {}, {}
     for i in range(0, 12):  # 中行牌价分页：index.html、index_1.html、index_2.html ...
@@ -96,6 +124,17 @@ def main():
         print("解析失败，保留旧的 rate.json：", sorted(out), meta, file=sys.stderr)
         sys.exit(1)
     data = {"updated": meta["updated"], "currencies": {k.lower(): v for k, v in sorted(out.items())}}
+    usdt = fetch_okx_usdt()
+    if usdt:
+        data["usdt"] = usdt
+    else:
+        try:  # 抓不到就沿用旧 rate.json 里的 USDT，不让它消失
+            with open("rate.json", encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("usdt"):
+                data["usdt"] = old["usdt"]
+        except Exception:
+            pass
     with open("rate.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print("ok", len(out), meta["updated"])
