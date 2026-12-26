@@ -277,16 +277,16 @@
         background: var(--key-fn-bg);
         color: var(--key-fn-text);
         font: inherit;
-        font-size: 17px;
-        height: 38px;
+        font-size: 19px;
+        height: 44px;
         touch-action: manipulation;
         cursor: pointer;
       }
       .fn-row button:active { filter: brightness(0.92); }
       .keypad {
         flex: none;
-        aspect-ratio: 4 / 2.7;
-        max-height: 40dvh;
+        aspect-ratio: 4 / 3.1;
+        max-height: 46dvh;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         grid-template-rows: repeat(5, 1fr);
@@ -297,7 +297,7 @@
       .keypad button {
         border: 0;
         font: inherit;
-        font-size: 26px;
+        font-size: 29px;
         font-weight: 400;
         cursor: pointer;
         background: var(--key-num-bg);
@@ -311,13 +311,13 @@
       .keypad button.op {
         background: var(--teal);
         color: var(--teal-text);
-        font-size: 26px;
+        font-size: 29px;
       }
       .keypad button:active { filter: brightness(0.9); }
       .keypad button.op:active { background: var(--teal-press); }
       .keypad .eq { grid-row: span 2; }
       .keypad .zero { grid-column: span 2; }
-      .keypad svg { width: 24px; height: 24px; }
+      .keypad svg { width: 27px; height: 27px; }
 
       /* ---------- inline history ---------- */
       .history-box { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: none; --hfs: 22px; }
