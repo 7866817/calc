@@ -83,5 +83,9 @@
    "spot_buy": 0.0245,
    "cash_only": true
   }
+ },
+ "usdt": {
+  "cny": 6.63,
+  "updated": "2026/12/27 05:20:56"
  }
 }
