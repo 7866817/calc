@@ -666,13 +666,15 @@
       </section>
 
     </div>
-    <div style="text-align:center;padding:6px 16px 26px;color:var(--muted,#888);font-size:13px;line-height:1.9">
+    <div id="download-footer" style="text-align:center;padding:6px 16px 26px;color:var(--muted,#888);font-size:13px;line-height:1.9">
       安卓用户：<a href="https://github.com/7866817/calc/releases/latest/download/xiao-ming-calculator.apk" download style="color:var(--teal,#0a9d7a)">下载安卓版 App（APK）</a><br>
       iPhone 用户：用 Safari 打开本页，点分享 → 添加到主屏幕
     </div>
 
     <script>
       "use strict";
+      /* APK 里（file:// 打开）不显示下载引导，那是给网页访客的 */
+      if (location.protocol === "file:") { var df = document.getElementById("download-footer"); if (df) df.style.display = "none"; }
       /* ================= Calculator ================= */
       var expr = "";            // internal expression, uses * / + - % ( )
       var justEvaluated = false;
@@ -1323,7 +1325,7 @@
         } catch (e) { return ""; }
       }
       function cnDateText(ymd, hm) {
-        var dp = String(ymd).split("/");
+        var dp = String(ymd).split(/[\/-]/);
         if (dp.length === 3) return dp[0] + "年" + Number(dp[1]) + "月" + Number(dp[2]) + "日 " + hm;
         return String(ymd) + " " + hm;
       }
